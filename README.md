@@ -26,8 +26,9 @@ App per TV LG webOS che apre il sito [academia.tv](https://www.academia.tv) e lo
 
 Servono la [Developer Mode](https://webostv.developer.lge.com/develop/getting-started/developer-mode-app) attiva sulla TV e la [CLI webOS](https://webostv.developer.lge.com/develop/tools/cli-installation), con la TV già configurata come `tv`.
 
+Scarica il pacchetto `.ipk` dall'[ultima release](https://github.com/lorenzomilazzo-code/academia-tv-lg/releases/latest), oppure crealo con `./build.sh`. Poi:
+
 ```bash
-./build.sh
 ares-install -d tv com.lorenzo.academiatv_2.0.1_all.ipk
 ```
 
@@ -38,3 +39,7 @@ Se la Developer Mode scade, la TV rimuove l'app.
 `app/index.html` apre il sito; webOS inietta `app/webOSUserScripts/userScript.js` nelle pagine. Lo script usa la sessione del sito solo per chiedere alla stessa API le ultime lezioni viste, e non invia dati altrove.
 
 Provata solo su LG OLED G4 (webOS, firmware 43.21.96). Se il sito cambia, alcune funzioni potrebbero smettere di andare.
+
+## Licenza
+
+[MIT](LICENSE), valida solo per il codice di questo progetto e non per nomi, marchi e contenuti di Acadèmia.tv.

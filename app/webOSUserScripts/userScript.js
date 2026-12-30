@@ -115,6 +115,18 @@
   function copri() { if (monta()) velo.style.display = 'flex'; }
   function aperto(e) { return !!e && e.style.display !== 'none' && e.style.display !== ''; }
 
+  /* ---------- inattività: un video in riproduzione impedisce alla TV di andare in standby ---------- */
+  var FERMA_SFONDI = 2 * 60e3, ANCORA_LI = 60 * 60e3, tUso = 0;
+  function uso() { var o = Date.now(); if (o - tUso > 1000) { tUso = o; sess('uso', String(o)); } }
+  function inattivoDa() { return Date.now() - Number(sess('uso') || 0); }
+  if (!sess('uso')) uso();
+  ['keydown', 'mousemove', 'wheel', 'click'].forEach(function (n) { addEventListener(n, function (ev) { if (ev.isTrusted) uso(); }, { capture: true, passive: true }); });
+  function fermaSfondi() {
+    if (!aperto(menu) && inattivoDa() < FERMA_SFONDI) return;
+    [].forEach.call(document.querySelectorAll('video'), function (v) { if (!v.paused && (aperto(menu) || decorativo(v))) v.pause(); });
+  }
+  document.addEventListener('playing', fermaSfondi, true);
+
   /* ---------- menu TV ---------- */
   function voce(padre, testo, f) { var b = el('button', '', testo, padre); b.onclick = f; return b; }
   function apriMenu() {
@@ -273,12 +285,13 @@
   function chiudiFine() { clearInterval(tFine); if (fine) { if (cur && fine.contains(cur)) cur = null; fine.style.display = 'none'; } }
   document.addEventListener('ended', function (ev) {
     if (ev.target !== lezVideo() || !leggi('auto', true)) return;
-    var l = vicina(1), p = parti(), n = 10; chiudiFine(); fine.textContent = '';
+    var l = vicina(1), p = parti(), n = 10, assente = inattivoDa() > ANCORA_LI; chiudiFine(); fine.textContent = '';
     var et = el('p', '', l ? '' : 'Hai finito il corso', fine); el('b', '', l ? l.lesson_num + '. ' + l.title : corso ? corso.titolo : '', fine);
-    var ok = voce(fine, l ? 'Avvia ora' : 'Torna al corso', function () { chiudiFine(); if (l) vaiLezione(l); else { sess('cinema', null); vai(p.base.replace(/\/lezioni\/$/, '')); } });
+    var ok = voce(fine, l ? (assente ? 'Continua' : 'Avvia ora') : 'Torna al corso', function () { chiudiFine(); if (l) vaiLezione(l); else { sess('cinema', null); vai(p.base.replace(/\/lezioni\/$/, '')); } });
     voce(fine, l ? 'Annulla' : 'Resta qui', function () { chiudiFine(); });
     fine.style.display = 'block'; hud.style.display = 'none'; seleziona(ok);
     if (!l) return;
+    if (assente) { et.textContent = 'Stai ancora guardando? Prossima lezione:'; return; }
     function conta() { et.textContent = 'Prossima lezione tra ' + n + ' secondi'; if (n-- <= 0) { chiudiFine(); vaiLezione(l); } }
     conta(); tFine = setInterval(conta, 1000);
   }, true);
@@ -441,7 +454,7 @@
     v = videoPrincipale();
     hint.style.display = v && !v.paused && v.muted && !cinema() && !aperto(menu) ? 'block' : 'none';
     if (cur === hint && !aperto(hint)) cur = null;
-    aggiornaHud(); disegna();
+    fermaSfondi(); aggiornaHud(); disegna();
   }
   if (parti() && sess('cinema')) copri();                                       // niente lampo della pagina tra due lezioni
   setInterval(aggiorna, 400);

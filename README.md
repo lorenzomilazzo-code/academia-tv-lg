@@ -29,7 +29,7 @@ Servono la [Developer Mode](https://webostv.developer.lge.com/develop/getting-st
 Scarica il pacchetto `.ipk` dall'[ultima release](https://github.com/lorenzomilazzo-code/academia-tv-lg/releases/latest), oppure crealo con `./build.sh`. Poi:
 
 ```bash
-ares-install -d tv com.lorenzo.academiatv_2.0.1_all.ipk
+ares-install -d tv com.lorenzo.academiatv_2.0.2_all.ipk
 ```
 
 Se la Developer Mode scade, la TV rimuove l'app.
